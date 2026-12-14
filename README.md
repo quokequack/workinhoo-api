@@ -60,6 +60,15 @@ Isso irá:
 
 A API estará disponível em: `http://localhost:8000`
 
+## Busca e perfil público
+
+- `GET /api/prestadores`: lista paginada, com 12 prestadores por página. Aceita `q` (nome ou especialidade), `cidade_id`, `bairro_id`, `especialidade_id` e `page`.
+- `GET /api/prestadores/{id}`: perfil com descrição, especialidades, área atendida, portfólio, avaliações e média das notas.
+- `GET /api/prestadores/{id}/foto`: foto do perfil.
+- `GET /api/prestadores/{id}/portfolio/{uuid}/midia`: mídia de um trabalho pertencente ao prestador.
+
+As consultas são públicas. E-mail, telefone, senha e caminhos internos de arquivos não fazem parte das respostas. O filtro de bairro inclui os prestadores que atendem o bairro escolhido e os que atendem toda a mesma cidade. Busca por CEP e proximidade por GPS ainda não estão disponíveis.
+
 ## Comandos úteis
 
 ### Executar comandos Artisan
