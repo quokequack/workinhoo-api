@@ -2,6 +2,8 @@
 
 namespace App\Models\Prestador;
 
+use App\Models\Avaliacao\Avaliacao;
+use App\Models\Avaliacao\AvaliacaoEstatistica;
 use App\Models\Localizacao\Bairro;
 use App\Models\Localizacao\Cidade;
 use App\Models\Orcamento\Acordo;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Prestador extends Model
 {
@@ -70,6 +73,16 @@ class Prestador extends Model
     public function solicitacoesOrcamento(): HasMany
     {
         return $this->hasMany(PrestadorOrcamento::class, 'prestador_id', 'id');
+    }
+
+    public function avaliacoes(): HasMany
+    {
+        return $this->hasMany(Avaliacao::class);
+    }
+
+    public function avaliacaoEstatistica(): HasOne
+    {
+        return $this->hasOne(AvaliacaoEstatistica::class);
     }
 
     public function acordos(): HasManyThrough

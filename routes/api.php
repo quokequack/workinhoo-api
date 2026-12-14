@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvaliacaoController;
 use App\Http\Controllers\Localizacao\BairroController;
 use App\Http\Controllers\Localizacao\CidadeController;
 use App\Http\Controllers\Orcamento\SolicitacaoOrcamentoController;
@@ -15,6 +16,8 @@ Route::get('bairros', [BairroController::class, 'index']);
 Route::get('especialidades', [EspecialidadeController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('prestadores/{prestador}/avaliacoes', [AvaliacaoController::class, 'store']);
+
     Route::prefix('prestadores/{prestador}/portfolios')->group(function () {
         Route::get('/', [PortfolioController::class, 'index']);
         Route::post('/', [PortfolioController::class, 'store']);
