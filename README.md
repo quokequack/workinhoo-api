@@ -62,6 +62,7 @@ A API estará disponível em: `http://localhost:8000`
 
 ## Busca e perfil público
 
+- `GET /api/prestadores`: lista paginada, com 12 prestadores por página. Aceita `q` (nome ou especialidade), `cidade_id`, `bairro_id`, `categoria_id`, `especialidade_id`, `cep`, `latitude`, `longitude` e `page`.
 - `GET /api/prestadores`: lista paginada, com 12 prestadores por página. Aceita `q` (nome ou especialidade), `cidade_id`, `bairro_id`, `especialidade_id`, `cep`, `latitude`, `longitude` e `page`.
 - `GET /api/prestadores/top-10?latitude=-23.5505&longitude=-46.6333`: array JSON com até 10 prestadores que atendem o bairro da localização atual do cliente, ordenados por média das avaliações (decrescente), quantidade de avaliações (decrescente) e ID (crescente). Quem não possui avaliações aparece depois dos avaliados. Exige as duas coordenadas e aceita `q`, `especialidade_id` e `cidade_id`; não aceita `cep`, `bairro_id` ou `page`. Não completa o ranking com prestadores de outros bairros.
 - `GET /api/prestadores/{id}`: perfil com descrição, especialidades, área atendida, portfólio, avaliações e média das notas.
@@ -90,6 +91,78 @@ GET /api/prestadores/top-10?latitude=-23.5505&longitude=-46.6333
 `VIACEP_URL` usa `https://viacep.com.br/ws` por padrão. Para habilitar coordenadas e top 10, configure `GEOCODIFICACAO_REVERSE_URL` com o endpoint `/reverse` de uma instância própria ou contratada compatível com [Nominatim](https://nominatim.org/release-docs/latest/api/Reverse/). A resposta `jsonv2` deve fornecer `address.country_code`, `address.ISO3166-2-lvl4` (por exemplo, `BR-SP`), município (`city`, `town`, `village` ou `municipality`) e bairro (`suburb`, `quarter`, `neighbourhood` ou `city_district`). O bairro deve existir no cadastro importado do Workinhoo.
 
 Não há servidor público de geocodificação configurado por padrão. A permissão do navegador é responsabilidade do cliente; a API recebe coordenadas explicitamente e as envia ao geocodificador configurado. Cumpra as condições e atribuição do seu provedor. O servidor público do OpenStreetMap possui [política própria](https://operations.osmfoundation.org/policies/nominatim/), incluindo máximo global de uma requisição por segundo por aplicação, identificação e atribuição; não deve ser configurado como substituição direta sem os controles exigidos por essa política.
+
+## Backend da página inicial do cliente
+
+| Ação | Endpoint | Autenticação |
+|---|---|---|
+| Tornar a conta atual prestadora | `POST /api/prestadores` | Sessão Sanctum |
+| Listar as próprias solicitações | `GET /api/orcamentos/minhas-solicitacoes` | Sessão Sanctum |
+| Consultar categorias e suas especialidades | `GET /api/categorias-servicos` | Público |
+| Consultar especialidades de uma categoria | `GET /api/especialidades?categoria_id=1` | Público |
+| Buscar prestadores por categoria | `GET /api/prestadores?categoria_id=1` | Público |
+| Consultar prestadores em destaque | `GET /api/prestadores/destaques` | Público |
+
+O frontend ainda precisa consumir esses endpoints; esta implementação não cria nem altera telas. Os endpoints autenticados usam o usuário da sessão, sem parâmetro para escolher outra conta. A SPA deve obter o cookie CSRF em `/sanctum/csrf-cookie` antes das escritas, como já faz no login e no cadastro.
+
+### Tornar-se prestador
+
+`POST /api/prestadores` recebe diretamente os dados profissionais, no mesmo formato do bloco `prestador` do cadastro:
+
+```json
+{
+  "descricao": "Instalações e reparos elétricos residenciais",
+  "instagram": "@profissional",
+  "cidade_id": 1,
+  "atende_cidade_toda": false,
+  "latitude": -9.6498,
+  "longitude": -35.7089,
+  "especialidades": { "4": ["Instalações", "Reparos"] },
+  "bairros": [1, 2]
+}
+```
+
+Os IDs do exemplo precisam existir no banco. É obrigatória ao menos uma especialidade; as chaves de `especialidades` são os IDs e os valores são arrays de subcategorias (podem ser vazios). Bairros devem estar ativos e pertencer à cidade informada; são obrigatórios quando `atende_cidade_toda=false` e ignorados quando ela é `true`. Coordenadas são opcionais, mas devem vir em par e respeitar os intervalos geográficos. Descrição aceita até 5.000 caracteres, Instagram até 100 e cada subcategoria até 120.
+
+Retorna `201` com o resumo público do prestador. A conta mantém ID, UUID, credenciais, foto e solicitações anteriores; `GET /api/auth/me` passa a informar `is_prestador=true`. O cliente precisa atualizar o estado de autenticação após a conversão. Retorna `401` sem sessão, `409` se a conta já possui perfil de prestador e `422` para dados inválidos. A criação do perfil e a atualização da conta são atômicas, com bloqueio da linha do usuário para impedir duplicação concorrente.
+
+### Minhas solicitações
+
+`GET /api/orcamentos/minhas-solicitacoes` retorna `data`, `links` e `meta`, com 12 itens por página, ordenados por `created_at` decrescente e ID decrescente. Aceita `page` e `status`. Retorna lista vazia quando o usuário não tem solicitações e nunca inclui solicitações de outros clientes.
+
+Cada item contém `id`, `descricao`, `valor` (string decimal com duas casas ou `null`), `observacao_prestador`, datas, `status`, `status_rotulo`, prestador (`id`, `uuid`, `nome`, `foto_url`), especialidade (`id`, `nome`) e acordo (`id`, `finalizado`, ou `null`). Contato, e-mail, credenciais e caminhos de arquivos não são expostos.
+
+| `status` | Significado |
+|---|---|
+| `aguardando_resposta` | Sem decisão, valor ou observação do prestador |
+| `respondida` | Há valor ou observação e o cliente ainda não decidiu |
+| `aceita` | Orçamento aceito, sem serviço concluído |
+| `recusada` | Orçamento recusado, sem serviço concluído |
+| `concluida` | Existe acordo finalizado; tem prioridade sobre os demais estados |
+
+Exemplo: `GET /api/orcamentos/minhas-solicitacoes?status=respondida&page=1`. Status e paginação inválidos retornam `422`. Não há parâmetro de usuário para consultar outra conta.
+
+### Categorias de serviços
+
+`GET /api/categorias-servicos` retorna um array de objetos com `id`, `nome`, `slug`, `qtd_especialidades`, `qtd_prestadores` e `especialidades` (array de `id`/`nome`). As contagens vêm do banco: um prestador com várias especialidades na mesma categoria conta uma única vez. Categorias sem especialidades ou prestadores permanecem no catálogo com contagem zero. O catálogo padrão tem os dez grupos exibidos na home; as quantidades fictícias do frontend não são usadas.
+
+`categoria_id` pode ser combinado com localização e texto na busca comum, no top 10 por bairro e nos destaques. Se `especialidade_id` também for enviado, a especialidade deve pertencer à categoria. IDs inexistentes ou incompatíveis retornam `422`. `GET /api/especialidades` mantém o contrato anterior e permite `categoria_id` opcional.
+
+### Destaques
+
+`GET /api/prestadores/destaques` retorna um array com até dez prestadores que possuem avaliações ou serviços concluídos. Ordena por média das avaliações decrescente (sem avaliações por último), quantidade de serviços concluídos decrescente, quantidade de avaliações decrescente e ID crescente. Não inclui perfis sem histórico nem completa com dados fictícios. Cada resumo inclui `qtd_servicos_concluidos`; o mesmo campo é disponibilizado nas buscas comum e top 10.
+
+Um serviço concluído é uma solicitação com acordo `finalizado=true`. A contagem considera solicitações distintas, mesmo que um banco legado tenha vários acordos para a mesma solicitação. O endpoint aceita os filtros da busca comum, incluindo categoria, especialidade e localização; não aceita `page`. Não exige GPS para a lista global. Já `/api/prestadores/top-10` mantém a exigência das coordenadas do cliente e seu ranking por avaliações no bairro.
+
+### Atualização do banco
+
+```bash
+php artisan migrate --force
+```
+
+A migration de categorias cria os dez grupos e classifica as especialidades conhecidas já cadastradas, preservando seus IDs e os vínculos existentes. Especialidades personalizadas desconhecidas continuam com `categoria_id=null`. Para completar o catálogo padrão em uma instalação nova ou parcialmente semeada, execute `php artisan db:seed --class=EspecialidadeSeeder`; repetir esse seeder não duplica especialidades nem categorias e preserva classificações existentes. A segunda migration amplia a coluna `prestadores.longitude` para comportar o intervalo válido até ±180.
+
+Se o ambiente usa cache de rotas ou configuração, limpe os caches ao atualizar (`php artisan route:clear` e `php artisan config:clear`) antes de recriá-los com os comandos normais de implantação.
 
 ## Comandos úteis
 

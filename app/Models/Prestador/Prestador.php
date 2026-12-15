@@ -107,8 +107,8 @@ class Prestador extends Model
             Acordo::class,
             PrestadorOrcamento::class,
             'prestador_id',
-            'id',
             'orcamento_id',
+            'id',
             'id');
     }
 
