@@ -18,6 +18,7 @@ Route::get('bairros', [BairroController::class, 'index']);
 Route::get('especialidades', [EspecialidadeController::class, 'index']);
 
 Route::get('prestadores', [PrestadorController::class, 'index']);
+Route::get('prestadores/top-10', [PrestadorController::class, 'top10']);
 Route::get('prestadores/{prestador}', [PrestadorController::class, 'show'])->whereNumber('prestador');
 Route::get('prestadores/{prestador}/foto', [MidiaPrestadorController::class, 'foto'])->whereNumber('prestador')->name('prestadores.foto');
 Route::get('prestadores/{prestador}/portfolio/{portfolio:uuid}/midia', [MidiaPrestadorController::class, 'portfolio'])

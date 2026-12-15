@@ -2,6 +2,14 @@
 
 return [
 
+    'viacep' => [
+        'url' => env('VIACEP_URL', 'https://viacep.com.br/ws'),
+    ],
+
+    'geocodificacao' => [
+        'reverse_url' => env('GEOCODIFICACAO_REVERSE_URL'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

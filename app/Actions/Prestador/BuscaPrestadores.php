@@ -2,15 +2,31 @@
 
 namespace App\Actions\Prestador;
 
+use App\Actions\Localizacao\ResolveLocalizacaoBusca;
 use App\Models\Localizacao\Bairro;
 use App\Models\Prestador\Prestador;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 class BuscaPrestadores
 {
+    public function __construct(private ResolveLocalizacaoBusca $resolveLocalizacao) {}
+
     public function executa(array $filtros): LengthAwarePaginator
     {
+        return $this->consulta($filtros)->orderBy('id')->paginate(12)->withQueryString();
+    }
+
+    public function top10(array $filtros): Collection
+    {
+        return $this->consulta($filtros)->orderByRaw('avaliacoes_avg_nota DESC NULLS LAST')
+            ->orderByDesc('avaliacoes_count')->orderBy('id')->limit(10)->get();
+    }
+
+    private function consulta(array $filtros): Builder
+    {
+        $filtros = $this->resolveLocalizacao->executa($filtros);
         $query = Prestador::query()->with(['usuario', 'cidade.estado', 'bairros', 'especialidades'])
             ->withAvg('avaliacoes', 'nota')->withCount('avaliacoes');
 
@@ -39,6 +55,6 @@ class BuscaPrestadores
             $query->whereHas('especialidades', fn (Builder $especialidade) => $especialidade->whereKey($filtros['especialidade_id']));
         }
 
-        return $query->orderBy('id')->paginate(12)->withQueryString();
+        return $query;
     }
 }
