@@ -16,15 +16,24 @@ test('retorna 422 quando codigo nao eh enviado no formato esperado', function ()
 });
 
 test('retorna erro para codigo invalido', function () {
-    $response = $this->postJson('/api/auth/email/verificar', ['codigo' => 'ffffffff']);
+test('verificacao de email retorna 422 quando codigo tem formato invalido', function () {
+    $response = $this->postJson('/api/auth/email/verificar', ['codigo' => 'token-valido']);
 
-    $response->assertStatus(500);
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['codigo']);
 });
 
-test('reenvio retorna 500 para email inexistente pelo fluxo atual', function () {
+test('verificacao de email retorna 422 quando codigo é invalido', function () {
+    $response = $this->postJson('/api/auth/email/verificar', ['codigo' => 'ffffffff']);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['token']);
+});
+
+test('reenvio de verificacao retorna 404 quando email não existe', function () {
     $response = $this->post('/api/auth/email/verificacao', ['email' => 'inexistente@example.com']);
 
-    $response->assertInternalServerError();
+    $response->assertNotFound();
 
     Mail::assertNothingSent();
 });
