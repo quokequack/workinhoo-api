@@ -80,6 +80,11 @@ class Prestador extends Model
         return $this->hasMany(Avaliacao::class);
     }
 
+    public function mediaAvaliacoes(): float
+    {
+        return (float) $this->avaliacoes()->avg('nota');
+    }
+
     public function avaliacaoEstatistica(): HasOne
     {
         return $this->hasOne(AvaliacaoEstatistica::class);

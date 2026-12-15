@@ -32,7 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 });
 
-Route::prefix('orcamentos')->group(function () {
+Route::middleware('auth:sanctum')->prefix('orcamentos')->group(function () {
     Route::controller(SolicitacaoOrcamentoController::class)->group(function () {
         Route::post('/nova-solicitacao', 'novaSolicitacao');
         Route::post('/nova-resposta', 'novaResposta');

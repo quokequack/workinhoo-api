@@ -23,8 +23,8 @@ class SolicitacaoOrcamentoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'prestador_id' => 'required',
-            'especialidade_prestador_id' => 'required',
+            'prestador_id' => 'required|integer|exists:prestadores,id',
+            'especialidade_prestador_id' => 'required|integer|exists:especialidades,id',
             'descricao' => 'required|string',
         ];
     }

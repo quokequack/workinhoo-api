@@ -19,7 +19,7 @@ class SolicitacaoOrcamentoDTO
     public static function fromRequest(SolicitacaoOrcamentoRequest $request): SolicitacaoOrcamentoDTO
     {
         return new self(
-            4,
+            (int) $request->user()->getAuthIdentifier(),
             $request->validated('prestador_id'),
             $request->validated('especialidade_prestador_id'),
             $request->validated('descricao'),
