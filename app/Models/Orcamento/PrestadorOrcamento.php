@@ -2,8 +2,10 @@
 
 namespace App\Models\Orcamento;
 
-use App\Models\Prestador\Especialidade;
 use App\Models\Prestador\Prestador;
+use App\Models\Prestador\PrestadorEspecialidade;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Prestador\Especialidade;
 use App\Models\Usuario\Usuario;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

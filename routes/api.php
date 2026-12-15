@@ -3,9 +3,9 @@
 use App\Http\Controllers\AvaliacaoController;
 use App\Http\Controllers\Localizacao\BairroController;
 use App\Http\Controllers\Localizacao\CidadeController;
+use App\Http\Controllers\Orcamento\SolicitacaoOrcamentoController;
 use App\Http\Controllers\Orcamento\ListaMinhasSolicitacoesController;
 use App\Http\Controllers\Orcamento\ReciboController;
-use App\Http\Controllers\Orcamento\SolicitacaoOrcamentoController;
 use App\Http\Controllers\Prestador\CategoriaServicoController;
 use App\Http\Controllers\Prestador\EspecialidadeController;
 use App\Http\Controllers\Prestador\MidiaPrestadorController;
@@ -60,6 +60,16 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->prefix('orcamentos')->group(function () {
+    Route::controller(SolicitacaoOrcamentoController::class)->group(function () {
+        Route::post('/nova-solicitacao', 'novaSolicitacao');
+        Route::post('/nova-resposta', 'novaResposta');
+        Route::post('/aceitar/{idSolicitacao}', 'aceitaOrcamento');
+        Route::put('/recusar/{idSolicitacao}', 'recusaOrcamento');
+        Route::get('/redirect/{idSolicitacao}', 'redirecionaWhatsapp');
+    });
+});
+
+Route::prefix('orcamentos')->group(function () {
     Route::controller(SolicitacaoOrcamentoController::class)->group(function () {
         Route::post('/nova-solicitacao', 'novaSolicitacao');
         Route::post('/nova-resposta', 'novaResposta');
