@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Prestador;
 
 use App\Actions\Prestador\BuscaPrestadores;
 use App\Http\Requests\Prestador\BuscaPrestadorRequest;
+use App\Http\Requests\Prestador\DestaquesPrestadoresRequest;
 use App\Http\Requests\Prestador\TopPrestadoresRequest;
 use App\Http\Resources\Prestador\PerfilPrestadorResource;
 use App\Http\Resources\Prestador\ResumoPrestadorResource;
@@ -20,6 +21,11 @@ class PrestadorController
     public function top10(TopPrestadoresRequest $request, BuscaPrestadores $busca): AnonymousResourceCollection
     {
         return ResumoPrestadorResource::collection($busca->top10($request->validated()));
+    }
+
+    public function destaques(DestaquesPrestadoresRequest $request, BuscaPrestadores $busca): AnonymousResourceCollection
+    {
+        return ResumoPrestadorResource::collection($busca->buscaDestaques($request->validated()));
     }
 
     public function show(Prestador $prestador): PerfilPrestadorResource

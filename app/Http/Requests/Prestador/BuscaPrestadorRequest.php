@@ -18,7 +18,12 @@ class BuscaPrestadorRequest extends FormRequest
                     $query->where('cidade_id', $this->integer('cidade_id'));
                 }
             })],
-            'especialidade_id' => 'bail|nullable|integer|exists:especialidades,id',
+            'especialidade_id' => ['bail', 'nullable', 'integer', Rule::exists('especialidades', 'id')->where(function ($query) {
+                if ($this->filled('categoria_id')) {
+                    $query->where('categoria_id', $this->integer('categoria_id'));
+                }
+            })],
+            'categoria_id' => 'bail|nullable|integer|exists:categorias_servicos,id',
             'cep' => ['bail', 'nullable', Rule::prohibitedIf($this->anyFilled(['latitude', 'longitude'])), 'string', 'regex:/^[0-9]{5}-?[0-9]{3}$/'],
             'latitude' => 'bail|nullable|required_with:longitude|numeric|between:-90,90',
             'longitude' => 'bail|nullable|required_with:latitude|numeric|between:-180,180',
