@@ -11,7 +11,8 @@ class BairroController
 {
     public function index(Request $request): JsonResource
     {
-        $bairros = Bairro::porCidade($request->integer('cidade'), ['id', 'nome']);
+        $bairros = Bairro::query()->where('cidade_id', $request->integer('cidade'))
+            ->where('ativo', true)->orderBy('nome')->get(['id', 'nome']);
 
         return ListaBairroResource::collection($bairros);
     }

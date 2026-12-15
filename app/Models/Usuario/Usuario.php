@@ -2,6 +2,7 @@
 
 namespace App\Models\Usuario;
 
+use App\Models\Avaliacao\Avaliacao;
 use App\Models\Orcamento\PrestadorOrcamento;
 use App\Support\ValueObjects\UUID;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -72,5 +73,10 @@ class Usuario extends Authenticatable implements JWTSubject
     public function solicitacoesOrcamento(): HasMany
     {
         return $this->hasMany(PrestadorOrcamento::class, 'solicitante_id', 'id');
+    }
+
+    public function avaliacoes(): HasMany
+    {
+        return $this->hasMany(Avaliacao::class);
     }
 }

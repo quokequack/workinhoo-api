@@ -9,25 +9,27 @@ use Illuminate\Support\Facades\Hash;
 
 class ValidaToken
 {
-    public function executa(PasswordResetTokens|EmailVerificationToken $model, string $token): ?bool
+    public function executa(PasswordResetTokens|EmailVerificationToken $model, string $token): PasswordResetTokens|EmailVerificationToken|null
     {
 
         $tokenExistente = $this->buscarTokenValido($model);
         if (! $tokenExistente) {
-            return false;
+            return null;
         }
 
         if (! Hash::check($token, $tokenExistente->token)) {
-            return false;
+            return null;
         }
 
         $expiracaoEmMinutos = (int) config('auth.token_ttl')['expire'];
 
         $criadoEm = Carbon::parse($tokenExistente->created_at);
 
-        return $criadoEm->copy()
+        $valido = $criadoEm->copy()
             ->addMinutes($expiracaoEmMinutos)
             ->isFuture();
+
+        return $valido ? $tokenExistente : null;
 
     }
 

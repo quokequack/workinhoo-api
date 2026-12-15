@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AvaliacaoController;
 use App\Http\Controllers\Localizacao\BairroController;
 use App\Http\Controllers\Localizacao\CidadeController;
 use App\Http\Controllers\Orcamento\SolicitacaoOrcamentoController;
 use App\Http\Controllers\Prestador\EspecialidadeController;
+use App\Http\Controllers\Prestador\MidiaPrestadorController;
 use App\Http\Controllers\Prestador\PortfolioController;
+use App\Http\Controllers\Prestador\PrestadorController;
 use App\Http\Controllers\SignupController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,7 +17,16 @@ Route::get('cidades', [CidadeController::class, 'index']);
 Route::get('bairros', [BairroController::class, 'index']);
 Route::get('especialidades', [EspecialidadeController::class, 'index']);
 
+Route::get('prestadores', [PrestadorController::class, 'index']);
+Route::get('prestadores/top-10', [PrestadorController::class, 'top10']);
+Route::get('prestadores/{prestador}', [PrestadorController::class, 'show'])->whereNumber('prestador');
+Route::get('prestadores/{prestador}/foto', [MidiaPrestadorController::class, 'foto'])->whereNumber('prestador')->name('prestadores.foto');
+Route::get('prestadores/{prestador}/portfolio/{portfolio:uuid}/midia', [MidiaPrestadorController::class, 'portfolio'])
+    ->whereNumber('prestador')->whereUuid('portfolio')->name('prestadores.portfolio.midia');
+
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('prestadores/{prestador}/avaliacoes', [AvaliacaoController::class, 'store']);
+
     Route::prefix('prestadores/{prestador}/portfolios')->group(function () {
         Route::get('/', [PortfolioController::class, 'index']);
         Route::post('/', [PortfolioController::class, 'store']);
@@ -29,7 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 });
 
-Route::prefix('orcamentos')->group(function () {
+Route::middleware('auth:sanctum')->prefix('orcamentos')->group(function () {
     Route::controller(SolicitacaoOrcamentoController::class)->group(function () {
         Route::post('/nova-solicitacao', 'novaSolicitacao');
         Route::post('/nova-resposta', 'novaResposta');
