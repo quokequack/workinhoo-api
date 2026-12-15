@@ -4,6 +4,7 @@ use App\Http\Controllers\AvaliacaoController;
 use App\Http\Controllers\Localizacao\BairroController;
 use App\Http\Controllers\Localizacao\CidadeController;
 use App\Http\Controllers\Orcamento\ListaMinhasSolicitacoesController;
+use App\Http\Controllers\Orcamento\ReciboController;
 use App\Http\Controllers\Orcamento\SolicitacaoOrcamentoController;
 use App\Http\Controllers\Prestador\CategoriaServicoController;
 use App\Http\Controllers\Prestador\EspecialidadeController;
@@ -29,6 +30,13 @@ Route::get('prestadores/{prestador}/foto', [MidiaPrestadorController::class, 'fo
 Route::get('prestadores/{prestador}/portfolio/{portfolio:uuid}/midia', [MidiaPrestadorController::class, 'portfolio'])
     ->whereNumber('prestador')->whereUuid('portfolio')->name('prestadores.portfolio.midia');
 
+Route::get('prestadores', [PrestadorController::class, 'index']);
+Route::get('prestadores/top-10', [PrestadorController::class, 'top10']);
+Route::get('prestadores/{prestador}', [PrestadorController::class, 'show'])->whereNumber('prestador');
+Route::get('prestadores/{prestador}/foto', [MidiaPrestadorController::class, 'foto'])->whereNumber('prestador')->name('prestadores.foto');
+Route::get('prestadores/{prestador}/portfolio/{portfolio:uuid}/midia', [MidiaPrestadorController::class, 'portfolio'])
+    ->whereNumber('prestador')->whereUuid('portfolio')->name('prestadores.portfolio.midia');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('prestadores', TornaPrestadorController::class);
     Route::get('orcamentos/minhas-solicitacoes', ListaMinhasSolicitacoesController::class);
@@ -43,9 +51,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{portfolio}', [PortfolioController::class, 'show'])->whereUuid('portfolio');
         Route::put('/{portfolio}', [PortfolioController::class, 'update']);
         Route::patch('/{portfolio}/foto', [PortfolioController::class, 'updateFoto']);
-        Route::delete('/{portfolio}/foto', [PortfolioController::class, 'destroyFoto']);
         Route::delete('/{portfolio}', [PortfolioController::class, 'destroy']);
     });
+
+    // Recibos e Finalização
+    Route::get('/recibos/{recibo}', [ReciboController::class, 'show']);
+    Route::post('/acordos/{acordo}/finalizar', [ReciboController::class, 'store']);
 });
 
 Route::middleware('auth:sanctum')->prefix('orcamentos')->group(function () {

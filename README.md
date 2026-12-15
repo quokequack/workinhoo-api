@@ -63,6 +63,7 @@ A API estará disponível em: `http://localhost:8000`
 ## Busca e perfil público
 
 - `GET /api/prestadores`: lista paginada, com 12 prestadores por página. Aceita `q` (nome ou especialidade), `cidade_id`, `bairro_id`, `categoria_id`, `especialidade_id`, `cep`, `latitude`, `longitude` e `page`.
+- `GET /api/prestadores`: lista paginada, com 12 prestadores por página. Aceita `q` (nome ou especialidade), `cidade_id`, `bairro_id`, `especialidade_id`, `cep`, `latitude`, `longitude` e `page`.
 - `GET /api/prestadores/top-10?latitude=-23.5505&longitude=-46.6333`: array JSON com até 10 prestadores que atendem o bairro da localização atual do cliente, ordenados por média das avaliações (decrescente), quantidade de avaliações (decrescente) e ID (crescente). Quem não possui avaliações aparece depois dos avaliados. Exige as duas coordenadas e aceita `q`, `especialidade_id` e `cidade_id`; não aceita `cep`, `bairro_id` ou `page`. Não completa o ranking com prestadores de outros bairros.
 - `GET /api/prestadores/{id}`: perfil com descrição, especialidades, área atendida, portfólio, avaliações e média das notas.
 - `GET /api/prestadores/{id}/foto`: foto do perfil.

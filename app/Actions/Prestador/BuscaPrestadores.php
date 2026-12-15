@@ -43,6 +43,7 @@ class BuscaPrestadores
             ->withAvg('avaliacoes', 'nota')->withCount('avaliacoes')
             ->withCount(['solicitacoesOrcamento as qtd_servicos_concluidos' => fn (Builder $solicitacoes) => $solicitacoes
                 ->whereHas('acordo', fn (Builder $acordos) => $acordos->where('finalizado', true))]);
+            ->withAvg('avaliacoes', 'nota')->withCount('avaliacoes');
 
         if (! empty($filtros['q'])) {
             $termo = '%'.mb_strtolower(trim($filtros['q'])).'%';
