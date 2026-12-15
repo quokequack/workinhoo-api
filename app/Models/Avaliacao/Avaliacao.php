@@ -31,6 +31,7 @@ class Avaliacao extends Model
         return $this->belongsTo(Prestador::class);
     }
 
+    /** @return BelongsTo<Usuario, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class);

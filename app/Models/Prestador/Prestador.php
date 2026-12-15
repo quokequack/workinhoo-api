@@ -49,22 +49,26 @@ class Prestador extends Model
         });
     }
 
+    /** @return BelongsTo<Usuario, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'usuario_id', 'id');
     }
 
+    /** @return BelongsTo<Cidade, $this> */
     public function cidade(): BelongsTo
     {
         return $this->belongsTo(Cidade::class);
     }
 
+    /** @return BelongsToMany<Especialidade, $this> */
     public function especialidades(): BelongsToMany
     {
         return $this->belongsToMany(Especialidade::class, 'prestador_especialidades')
             ->withPivot('subcategorias');
     }
 
+    /** @return BelongsToMany<Bairro, $this> */
     public function bairros(): BelongsToMany
     {
         return $this->belongsToMany(Bairro::class, 'prestador_bairros');
@@ -75,9 +79,16 @@ class Prestador extends Model
         return $this->hasMany(PrestadorOrcamento::class, 'prestador_id', 'id');
     }
 
+    /** @return HasMany<Avaliacao, $this> */
     public function avaliacoes(): HasMany
     {
         return $this->hasMany(Avaliacao::class);
+    }
+
+    /** @return HasMany<Portfolio, $this> */
+    public function portfolios(): HasMany
+    {
+        return $this->hasMany(Portfolio::class);
     }
 
     public function mediaAvaliacoes(): float
