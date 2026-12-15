@@ -19,6 +19,8 @@ class TokenService
 
     public function salvaToken(Model $model, string $email)
     {
+        session()->forget('recuperacao_senha_validada');
+
         $usuario = $this->validaUsuarioPorEmail->executa($email);
 
         if (! $usuario) {
@@ -38,13 +40,24 @@ class TokenService
 
     public function validaTokens(PasswordResetTokens|EmailVerificationToken $model, string $token): ?bool
     {
-        $ehValido = $this->validaTokenAction->executa($model, $token);
+        if ($model instanceof PasswordResetTokens) {
+            session()->forget('recuperacao_senha_validada');
+        }
 
-        if (! $ehValido) {
+        $tokenValidado = $this->validaTokenAction->executa($model, $token);
+
+        if (! $tokenValidado) {
             throw TokenInvalidoException::exception();
         }
 
-        return $ehValido;
+        if ($tokenValidado instanceof PasswordResetTokens) {
+            session(['recuperacao_senha_validada' => [
+                'email' => $tokenValidado->email,
+                'token' => $tokenValidado->token,
+            ]]);
+        }
+
+        return true;
 
     }
 

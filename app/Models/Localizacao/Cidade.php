@@ -18,6 +18,7 @@ class Cidade extends Model
         'estado_id',
     ];
 
+    /** @return BelongsTo<Estado, $this> */
     public function estado(): BelongsTo
     {
         return $this->belongsTo(Estado::class);

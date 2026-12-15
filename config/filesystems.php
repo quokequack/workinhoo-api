@@ -54,6 +54,14 @@ return [
             'report' => false,
         ],
 
+        'avaliacoes' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/avaliacoes'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

@@ -46,14 +46,8 @@ class RecuperacaoSenhaController extends Controller
     {
         $codigoInformado = $request->validated('codigo');
 
-        try {
-            $this->tokenService->validaTokens($this->model, $codigoInformado);
+        $this->tokenService->validaTokens($this->model, $codigoInformado);
 
-            return $this->sucesso(['message' => 'Código válido']);
-        } catch (\Exception $e) {
-            Log::error($e->getMessage());
-
-            return $this->erro($e->getMessage());
-        }
+        return $this->sucesso(['message' => 'Código válido']);
     }
 }

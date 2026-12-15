@@ -23,7 +23,7 @@ class RespostaOrcamentoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'solicitacao_id' => 'required',
+            'solicitacao_id' => 'required|integer|exists:prestadores_orcamentos,id',
             'valor' => 'required|numeric|gt:0',
             'observacao_prestador' => 'nullable|string',
         ];

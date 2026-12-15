@@ -17,6 +17,7 @@ use App\Models\Usuario\Usuario;
 use App\Services\OrcamentoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -61,6 +62,8 @@ class SolicitacaoOrcamentoController extends Controller
 
     public function novaResposta(RespostaOrcamentoRequest $request): JsonResponse
     {
+        Gate::authorize('responder', PrestadorOrcamento::query()->findOrFail($request->integer('solicitacao_id')));
+
         try {
             $solicitacao = $this->respondeSolicitacao->executa(RespostaOrcamentoDTO::fromRequest($request));
             $this->enviaEmailSolicitante($solicitacao);
@@ -93,6 +96,8 @@ class SolicitacaoOrcamentoController extends Controller
 
     public function aceitaOrcamento(int $idSolicitacao): JsonResponse
     {
+        Gate::authorize('decidir', PrestadorOrcamento::query()->findOrFail($idSolicitacao));
+
         try {
             $this->service->aceitaOrcamento($idSolicitacao);
 
@@ -106,6 +111,8 @@ class SolicitacaoOrcamentoController extends Controller
 
     public function recusaOrcamento(int $idSolicitacao): JsonResponse
     {
+        Gate::authorize('decidir', PrestadorOrcamento::query()->findOrFail($idSolicitacao));
+
         try {
             $this->service->recusaOrcamento($idSolicitacao);
 
@@ -132,6 +139,8 @@ class SolicitacaoOrcamentoController extends Controller
 
     public function redirecionaWhatsapp(int $idSolicitacao): JsonResponse|RedirectResponse
     {
+        Gate::authorize('view', PrestadorOrcamento::query()->findOrFail($idSolicitacao));
+
         try {
             $url = $this->service->redirecionaWhatsapp($idSolicitacao);
 
