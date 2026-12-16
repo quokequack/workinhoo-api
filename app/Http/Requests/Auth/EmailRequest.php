@@ -11,6 +11,13 @@ class EmailRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('email') && $this->user()) {
+            $this->merge(['email' => $this->user()->email]);
+        }
+    }
+
     public function rules(): array
     {
         return [

@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Avaliacao\Avaliacao;
+use App\Models\Orcamento\Acordo;
+use App\Models\Orcamento\PrestadorOrcamento;
 use App\Models\Prestador\Portfolio;
+use App\Observers\AcordoObserver;
+use App\Observers\AvaliacaoObserver;
+use App\Observers\SolicitacaoObserver;
 use App\Policies\PortfolioPolicy;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
@@ -30,5 +36,8 @@ class AppServiceProvider extends ServiceProvider
         JsonResource::withoutWrapping();
 
         Gate::policy(Portfolio::class, PortfolioPolicy::class);
+        PrestadorOrcamento::observe(SolicitacaoObserver::class);
+        Acordo::observe(AcordoObserver::class);
+        Avaliacao::observe(AvaliacaoObserver::class);
     }
 }

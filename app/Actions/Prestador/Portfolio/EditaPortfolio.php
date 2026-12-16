@@ -20,14 +20,17 @@ final readonly class EditaPortfolio
         $prestador = Prestador::where('uuid', $dto->prestadorUUID)->firstOrFail();
 
         if ($dto->midia) {
-            $this->arquivo->remove('', $midiaPath, 'portfolios');
-
             $midiaID = UUID::cria();
-            $midiaPath = $this->arquivo->persiste($dto->midia, $prestador->uuid, "{$midiaID->recupera()}.webp", ['disk' => 'portfolios']);
+            $extensao = $dto->midia->extension();
+            $midiaPath = $this->arquivo->persiste($dto->midia, $prestador->uuid, "{$midiaID->recupera()}.{$extensao}", ['disk' => 'portfolios']);
 
         }
 
+        $anterior = $portfolio->midia_path;
         $portfolio->update([...$dto->toArray($prestador->id), 'midia_path' => $midiaPath]);
+        if ($anterior && $anterior !== $midiaPath) {
+            $this->arquivo->remove('', $anterior, 'portfolios');
+        }
 
         return $portfolio->refresh();
     }

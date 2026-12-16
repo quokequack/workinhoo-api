@@ -48,14 +48,6 @@ class OrcamentoService
     public function redirecionaWhatsapp(int $idSolicitacao): string
     {
         $solicitacao = PrestadorOrcamento::porId($idSolicitacao);
-        $celular = $solicitacao->usuarioPrestador->contato;
-        $celularFormatado = $this->formatoInternacionalCelular($celular);
-
-        $celularFormatado = ltrim($celularFormatado, '+');
-        return "https://wa.me/{$celularFormatado}?text=" . urlencode('Olá!');
-    }
-
-    private function formatoInternacionalCelular(string $celular) : string
         $usuarioPrestador = $solicitacao?->usuarioPrestador;
 
         if (! $usuarioPrestador instanceof Usuario) {

@@ -17,6 +17,7 @@ use App\Models\Prestador\Portfolio;
 use App\Models\Prestador\Prestador;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class PortfolioController extends Controller
 {
@@ -43,6 +44,8 @@ class PortfolioController extends Controller
             prestadorUUID: $prestador->uuid,
             descricao: $request->input('descricao'),
             midia: $request->file('midia'),
+            titulo: $request->validated('titulo'),
+            categorias: $request->validated('categorias'),
         );
 
         return $this->criado(PortfolioResource::make($action->executa($dto)));
@@ -59,6 +62,8 @@ class PortfolioController extends Controller
             prestadorUUID: $portfolio->prestador->uuid,
             descricao: $request->input('descricao'),
             midia: $request->file('midia'),
+            titulo: $request->validated('titulo'),
+            categorias: $request->validated('categorias'),
         );
 
         return $this->sucesso(PortfolioResource::make($action->executa($portfolio, $dto)));
@@ -70,6 +75,18 @@ class PortfolioController extends Controller
         Gate::authorize('update', $portfolio);
 
         return $this->sucesso(PortfolioResource::make($action->executa($portfolio, $request->file('midia'))));
+    }
+
+    public function destroyFoto(Portfolio $portfolio): JsonResponse
+    {
+        Gate::authorize('update', $portfolio);
+        if ($portfolio->midia_path !== null) {
+            $removida = Storage::disk('portfolios')->delete($portfolio->midia_path);
+            abort_unless($removida, 503, 'Não foi possível remover a mídia do portfólio.');
+            $portfolio->update(['midia_path' => null]);
+        }
+
+        return $this->sucesso(PortfolioResource::make($portfolio));
     }
 
     /**

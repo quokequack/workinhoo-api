@@ -13,12 +13,13 @@ class GeraRecibo
     {
         return DB::transaction(function () use ($dto) {
 
-            $acordo = Acordo::findOrFail($dto->acordo_id);
+            $acordo = Acordo::query()->lockForUpdate()->findOrFail($dto->acordo_id);
+            abort_unless($acordo->orcamento?->aceito, 422, 'O orçamento precisa estar aceito.');
             $acordo->update([
                 'finalizado' => true,
             ]);
 
-            return Recibo::create($dto->toArray());
+            return Recibo::query()->firstOrCreate(['acordo_id' => $acordo->id], ['data_servico' => $dto->toArray()['data_servico']]);
         });
     }
 }

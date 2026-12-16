@@ -24,6 +24,8 @@ class Usuario extends Authenticatable implements JWTSubject
         'contato',
         'path_foto',
         'is_prestador',
+        'email_verified_at',
+        'excluido_em',
     ];
 
     protected $hidden = [
@@ -43,6 +45,7 @@ class Usuario extends Authenticatable implements JWTSubject
     {
         return [
             'password' => 'hashed',
+            'excluido_em' => 'datetime',
             'is_prestador' => 'boolean',
         ];
     }

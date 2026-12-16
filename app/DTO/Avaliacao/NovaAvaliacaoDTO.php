@@ -15,5 +15,7 @@ final readonly class NovaAvaliacaoDTO
         public int $nota,
         public ?string $comentario,
         public array $midias = [],
+        public ?int $solicitacaoID = null,
+        public array $tags = [],
     ) {}
 }

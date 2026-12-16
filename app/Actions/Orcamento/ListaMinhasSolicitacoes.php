@@ -24,6 +24,12 @@ class ListaMinhasSolicitacoes
 
     private function filtraStatus(Builder $query, StatusSolicitacao $status): void
     {
+        if ($status === StatusSolicitacao::Cancelada) {
+            $query->whereNotNull('cancelado_em');
+
+            return;
+        }
+        $query->whereNull('cancelado_em');
         if ($status === StatusSolicitacao::Concluida) {
             $query->whereHas('acordo', fn (Builder $acordos) => $acordos->where('finalizado', true));
 

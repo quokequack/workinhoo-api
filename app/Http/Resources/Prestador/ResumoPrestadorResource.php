@@ -25,6 +25,8 @@ class ResumoPrestadorResource extends JsonResource
             'atende_cidade_toda' => $this->atende_cidade_toda,
             'nota_media' => (float) ($this->avaliacoes_avg_nota ?? 0),
             'qtd_avaliacoes' => (int) $this->avaliacoes_count,
+            'distancia_km' => $this->whenHas('distancia_km', fn ($valor) => $valor === null ? null : (float) $valor),
+            'preco_base' => $this->whenHas('preco_base_minimo', fn ($valor) => $valor === null ? null : (float) $valor),
             'qtd_servicos_concluidos' => $this->whenHas('qtd_servicos_concluidos', fn ($quantidade) => (int) $quantidade),
         ];
     }

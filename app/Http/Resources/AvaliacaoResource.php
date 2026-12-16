@@ -17,7 +17,7 @@ class AvaliacaoResource extends JsonResource
             'comentario' => $this->comentario,
             'midias' => $this->midias->map(fn ($midia) => [
                 'id' => $midia->id,
-                'midia_url' => asset('storage/'.$midia->midia_path),
+                'midia_url' => route('avaliacoes.midias', [$this->id, $midia->id]),
             ]),
         ];
     }

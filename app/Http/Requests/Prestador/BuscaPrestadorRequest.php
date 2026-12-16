@@ -24,11 +24,12 @@ class BuscaPrestadorRequest extends FormRequest
                 }
             })],
             'categoria_id' => 'bail|nullable|integer|exists:categorias_servicos,id',
-            'especialidade_id' => 'bail|nullable|integer|exists:especialidades,id',
             'cep' => ['bail', 'nullable', Rule::prohibitedIf($this->anyFilled(['latitude', 'longitude'])), 'string', 'regex:/^[0-9]{5}-?[0-9]{3}$/'],
             'latitude' => 'bail|nullable|required_with:longitude|numeric|between:-90,90',
             'longitude' => 'bail|nullable|required_with:latitude|numeric|between:-180,180',
             'page' => 'nullable|integer|min:1',
+            'nota_min' => 'nullable|numeric|between:0,5',
+            'ordem' => ['nullable', Rule::in(['relevancia', 'nota', 'avaliacoes', 'preco', 'distancia'])],
         ];
     }
 }

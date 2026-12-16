@@ -14,6 +14,7 @@ beforeEach(function () {
     $this->acordo = Acordo::factory()->create([
         'finalizado' => false,
     ]);
+    $this->acordo->orcamento->update(['aceito' => true]);
 
     $this->action = new GeraRecibo;
 });

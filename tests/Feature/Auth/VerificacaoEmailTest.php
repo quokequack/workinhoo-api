@@ -15,14 +15,6 @@ test('retorna 422 quando codigo nao eh enviado no formato esperado', function ()
         ->assertJsonValidationErrors(['codigo']);
 });
 
-test('retorna erro para codigo invalido', function () {
-test('verificacao de email retorna 422 quando codigo tem formato invalido', function () {
-    $response = $this->postJson('/api/auth/email/verificar', ['codigo' => 'token-valido']);
-
-    $response->assertUnprocessable()
-        ->assertJsonValidationErrors(['codigo']);
-});
-
 test('verificacao de email retorna 422 quando codigo é invalido', function () {
     $response = $this->postJson('/api/auth/email/verificar', ['codigo' => 'ffffffff']);
 

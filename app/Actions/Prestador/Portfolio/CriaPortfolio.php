@@ -19,7 +19,8 @@ final readonly class CriaPortfolio
         $prestador = Prestador::where('uuid', $dto->prestadorUUID)->firstOrFail();
 
         $midiaID = UUID::cria();
-        $midiaPath = $this->arquivo->persiste($dto->midia, $prestador->uuid, "{$midiaID->recupera()}.webp", ['disk' => 'portfolios']);
+        $extensao = $dto->midia->extension();
+        $midiaPath = $this->arquivo->persiste($dto->midia, $prestador->uuid, "{$midiaID->recupera()}.{$extensao}", ['disk' => 'portfolios']);
 
         return Portfolio::query()->create([...$dto->toArray($prestador->id), 'midia_path' => $midiaPath]);
     }

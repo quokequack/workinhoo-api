@@ -22,6 +22,7 @@ class AvaliacaoController extends Controller
             nota: (int) $request->validated('nota'),
             comentario: $request->comentario(),
             midias: $request->midias(),
+            solicitacaoID: $request->validated('solicitacao_id'),
         ));
 
         return $this->criado(AvaliacaoResource::make($avaliacao));

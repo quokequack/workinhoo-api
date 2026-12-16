@@ -26,6 +26,7 @@ class Bairro extends Model
         'longitude' => 'float',
     ];
 
+    /** @return BelongsTo<Cidade, $this> */
     public function cidade(): BelongsTo
     {
         return $this->belongsTo(Cidade::class);

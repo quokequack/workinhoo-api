@@ -19,6 +19,7 @@ class MidiaPrestadorController
 
     public function portfolio(Prestador $prestador, Portfolio $portfolio): StreamedResponse
     {
+        abort_if($prestador->usuario->excluido_em !== null, 404);
         abort_unless($portfolio->prestador_id === $prestador->id, 404);
         $path = $portfolio->midia_path;
         abort_unless($path && Storage::disk('portfolios')->exists($path), 404);

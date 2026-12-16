@@ -19,13 +19,14 @@ class Avaliacao extends Model
         'prestador_id',
         'usuario_id',
         'nota',
-        'comentario',
+        'comentario', 'solicitacao_id', 'avaliado_id', 'papel_avaliado', 'tags',
     ];
 
     protected $casts = [
-        'nota' => 'integer',
+        'nota' => 'integer', 'tags' => 'array',
     ];
 
+    /** @return BelongsTo<Prestador, $this> */
     public function prestador(): BelongsTo
     {
         return $this->belongsTo(Prestador::class);

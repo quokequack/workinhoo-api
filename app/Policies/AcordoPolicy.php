@@ -19,8 +19,7 @@ class AcordoPolicy
         }
 
         $isPrestador = $usuario->id === $orcamento->usuarioPrestador?->id;
-        $isSolicitante = $usuario->id === $orcamento->solicitante_id;
 
-        return $isPrestador || $isSolicitante;
+        return $isPrestador;
     }
 }

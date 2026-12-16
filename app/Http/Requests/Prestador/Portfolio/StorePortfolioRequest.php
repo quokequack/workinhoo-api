@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Prestador\Portfolio;
 
+use App\Models\Prestador\Portfolio;
+use App\Models\Prestador\Prestador;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,7 +14,9 @@ class StorePortfolioRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $prestador = $this->route('prestador');
+
+        return $prestador instanceof Prestador && $this->user()->can('create', [Portfolio::class, $prestador]);
     }
 
     /**
@@ -23,7 +27,10 @@ class StorePortfolioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'descricao' => 'required|string',
+            'descricao' => 'required|string|max:255',
+            'titulo' => 'nullable|string|max:160',
+            'categorias' => 'nullable|array|max:20',
+            'categorias.*' => 'string|max:120|distinct',
             'midia' => 'required|file|mimes:jpg,jpeg,png,webp,mp4|max:10240',
         ];
     }

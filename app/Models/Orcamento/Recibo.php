@@ -14,6 +14,7 @@ class Recibo extends Model
 
     protected $fillable = ['id', 'acordo_id', 'data_servico'];
 
+    /** @return BelongsTo<Acordo, $this> */
     public function acordo(): BelongsTo
     {
         return $this->belongsTo(Acordo::class, 'acordo_id', 'id');

@@ -23,7 +23,10 @@ class UpdatePortfolioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'descricao' => 'required|string',
+            'descricao' => 'required|string|max:255',
+            'titulo' => 'nullable|string|max:160',
+            'categorias' => 'nullable|array|max:20',
+            'categorias.*' => 'string|max:120|distinct',
             'midia' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4|max:10240',
         ];
     }

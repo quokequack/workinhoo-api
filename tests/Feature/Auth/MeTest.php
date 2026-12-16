@@ -21,6 +21,7 @@ test('me retorna dados do usuário autenticado', function () {
             ->where('nome', $usuario->nome)
             ->where('email', $usuario->email)
             ->where('is_prestador', false)
+            ->hasAll(['foto', 'contato', 'email_verificado', 'prestador_id', 'criado_em'])
         );
 });
 

@@ -60,6 +60,16 @@ Isso irá:
 
 A API estará disponível em: `http://localhost:8000`
 
+## Catálogo de cidades do cadastro
+
+O cadastro de prestador consulta `GET /api/cidades?uf=AL`. Após preparar o banco e semear os estados, importe as cidades de Alagoas pelo comando existente:
+
+```bash
+php artisan app:carga-cidades --uf=AL
+```
+
+Com Docker, use `docker compose exec app php artisan app:carga-cidades --uf=AL`. A importação consulta o endpoint configurado em `IBGE_CIDADES_POR_UF_ENDPOINT` e registra que a UF já foi carregada. As migrations e o seeder de estados, sozinhos, não preenchem as cidades; sem essa carga, a consulta retorna uma lista vazia.
+
 ## Busca e perfil público
 
 - `GET /api/prestadores`: lista paginada, com 12 prestadores por página. Aceita `q` (nome ou especialidade), `cidade_id`, `bairro_id`, `categoria_id`, `especialidade_id`, `cep`, `latitude`, `longitude` e `page`.
@@ -228,3 +238,18 @@ Rode os comandos:
 1. ``` ./vendor/bin/pint ```
 2. ``` ./vendor/bin/pest  ```
 3. ``` ./vendor/bin/phpstan analyse --memory-limit=512M --error-format=github```
+
+## Integração das telas autenticadas
+
+O frontend real usa `VITE_API_SIMULADA=false` e `VITE_API_URL=http://localhost:8000/`. Configure na API `APP_URL=http://localhost:8000`, `FRONTEND_URL=http://localhost:5173` e inclua o host/porta do frontend em `SANCTUM_STATEFUL_DOMAINS`. Use o mesmo hostname nos dois projetos (`localhost` nos dois, por exemplo), pois a autenticação depende de cookies e CSRF. Após atualizar o código, execute `php artisan migrate --force` e limpe os caches de rotas/configuração existentes.
+
+As migrations adicionam configurações do perfil profissional e preços, metadados do portfólio, dados e estados das solicitações, avaliações por serviço e notificações persistidas. Preservam os registros e vínculos anteriores.
+
+- Conta e perfil: `GET /api/perfil/resumo`, `GET /api/perfil/prestador`, `PUT /api/perfil/usuario`, `PUT /api/perfil/email`, `POST /api/perfil/foto`, `PUT /api/perfil/senha`, `PUT /api/perfil/prestador`, `PUT /api/perfil/prestador/servicos`, `DELETE /api/perfil`.
+- Solicitações: `GET /api/orcamentos?papel=contratador|prestador`, `GET /api/orcamentos/{id}`, `POST /api/orcamentos/nova-solicitacao`, `POST /api/orcamentos/nova-resposta`, `POST /api/orcamentos/aceitar/{id}`, `PUT /api/orcamentos/recusar/{id}`, `PUT /api/orcamentos/cancelar/{id}`, `POST /api/orcamentos/finalizar/{id}`. Sem `papel`, a listagem inclui solicitações enviadas e recebidas pela conta autenticada. As respostas usam o objeto completo da solicitação; `acordoId` e `reciboId` são IDs próprios dessas entidades.
+- O contratador aceita ou recusa após a resposta e pode cancelar antes da decisão. Somente o prestador responsável conclui o serviço. Aceite/finalização repetidos não criam novos acordos/recibos. Contatos e `GET /api/orcamentos/redirect/{id}?formato=json` são liberados após aceite; o formato JSON retorna `{url}`.
+- Avaliações: `POST /api/avaliacoes` recebe `solicitacao_id`, `nota`, `texto`, `tags`; `GET /api/avaliacoes/recebidas?como=contratador|prestador`; `GET /api/prestadores/{id}/avaliacao-pendente`. Cada participante pode avaliar uma vez após conclusão. A rota legada `POST /api/prestadores/{id}/avaliacoes` segue as mesmas regras, aceita `solicitacao_id` opcional e mantém suporte a mídias.
+- Notificações: `GET /api/notificacoes`, `PUT /api/notificacoes/lidas` com `{ids: [...]}`; somente a própria conta pode consultar e marcar suas notificações.
+- Portfólios usam UUID e o campo multipart `midia`. A troca pode usar `POST /api/portfolios/{uuid}/foto` com `_method=PATCH`; `DELETE` nessa URL remove somente a mídia. URLs de fotos, portfólios e avaliações usam rotas de leitura controladas; anexos de solicitações exigem participação.
+
+`GET /api/bairros/proximo?latitude=...&longitude=...` e busca por coordenadas dependem de `GEOCODIFICACAO_REVERSE_URL`. Configure uma instância própria/contratada compatível com Nominatim; sem ela a API responde `503`, permitindo seleção manual de cidade/bairro. O catálogo precisa ser carregado pelos comandos documentados acima. E-mails dependem da configuração do mailer e, com fila assíncrona, de um worker em execução.

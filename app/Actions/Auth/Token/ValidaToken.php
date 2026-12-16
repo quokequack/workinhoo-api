@@ -14,11 +14,7 @@ class ValidaToken
 
         $tokenExistente = $this->buscarTokenValido($model);
         if (! $tokenExistente) {
-            return false;
-        }
-
-        if (! Hash::check($token, $tokenExistente->token)) {
-            return false;
+            return null;
         }
 
         if (! Hash::check($token, $tokenExistente->token)) {

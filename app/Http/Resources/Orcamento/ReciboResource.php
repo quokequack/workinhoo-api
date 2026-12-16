@@ -18,6 +18,9 @@ class ReciboResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'numero' => 'REC-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT),
+            'emitidoEm' => $this->created_at?->toISOString(),
+            'solicitacao' => new SolicitacaoCompletaResource($this->acordo->orcamento),
             'acordo_id' => $this->acordo_id,
             'data_servico' => $this->data_servico,
         ];

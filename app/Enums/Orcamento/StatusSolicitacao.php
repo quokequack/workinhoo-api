@@ -11,9 +11,13 @@ enum StatusSolicitacao: string
     case Aceita = 'aceita';
     case Recusada = 'recusada';
     case Concluida = 'concluida';
+    case Cancelada = 'cancelada';
 
     public static function daSolicitacao(PrestadorOrcamento $solicitacao): self
     {
+        if ($solicitacao->cancelado_em) {
+            return self::Cancelada;
+        }
         if ($solicitacao->acordo?->finalizado) {
             return self::Concluida;
         }
@@ -42,6 +46,7 @@ enum StatusSolicitacao: string
             self::Aceita => 'Orçamento aceito',
             self::Recusada => 'Orçamento recusado',
             self::Concluida => 'Serviço concluído',
+            self::Cancelada => 'Solicitação cancelada',
         };
     }
 }

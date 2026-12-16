@@ -15,14 +15,15 @@ final readonly class EditaFotoPortfolio
 
     public function executa(Portfolio $portfolio, UploadedFile $midia): Portfolio
     {
-        // Remove o arquivo antigo
-        $this->arquivo->remove('', $portfolio->midia_path, 'portfolios');
-
-        // Persiste o novo
+        $anterior = $portfolio->midia_path;
         $midiaID = UUID::cria();
-        $midiaPath = $this->arquivo->persiste($midia, $portfolio->prestador->uuid, "{$midiaID->recupera()}.webp", ['disk' => 'portfolios']);
+        $extensao = $midia->extension();
+        $midiaPath = $this->arquivo->persiste($midia, $portfolio->prestador->uuid, "{$midiaID->recupera()}.{$extensao}", ['disk' => 'portfolios']);
 
         $portfolio->update(['midia_path' => $midiaPath]);
+        if ($anterior) {
+            $this->arquivo->remove('', $anterior, 'portfolios');
+        }
 
         return $portfolio->refresh();
     }

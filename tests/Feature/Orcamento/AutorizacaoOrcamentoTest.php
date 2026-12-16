@@ -109,6 +109,7 @@ test('solicitante pode recusar o proprio orcamento', function () {
 });
 
 test('participantes podem consultar o contato do orcamento', function (string $participante) {
+    $this->solicitacao->update(['aceito' => true]);
     $usuario = $participante === 'solicitante' ? $this->solicitante : $this->prestador->usuario;
     $this->actingAs($usuario)
         ->getJson('/api/orcamentos/redirect/'.$this->solicitacao->id)

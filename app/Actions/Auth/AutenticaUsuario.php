@@ -11,12 +11,12 @@ final readonly class AutenticaUsuario
 {
     public function executa(LoginDTO $dto): Usuario
     {
-        if (! Auth::attempt(['email' => $dto->credencial, 'password' => $dto->senha])) {
+        if (! Auth::guard('web')->attempt(['email' => $dto->credencial, 'password' => $dto->senha, 'excluido_em' => null])) {
             throw ValidationException::withMessages([
                 'credencial' => ['As credenciais informadas estão incorretas.'],
             ]);
         }
 
-        return Auth::user();
+        return Auth::guard('web')->user();
     }
 }

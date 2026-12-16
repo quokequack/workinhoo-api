@@ -5,8 +5,6 @@ namespace App\Services\Auth;
 use App\Actions\Auth\AlteraSenha;
 use App\Exceptions\TokenInvalidoException;
 use App\Exceptions\UsuarioNaoEncontradoException;
-use App\Models\Usuario\Usuario;
-use Illuminate\Http\JsonResponse;
 use App\Models\Usuario\PasswordResetTokens;
 use App\Models\Usuario\Usuario;
 use Carbon\Carbon;

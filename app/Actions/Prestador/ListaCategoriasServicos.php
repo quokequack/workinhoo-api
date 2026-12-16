@@ -12,6 +12,9 @@ class ListaCategoriasServicos
     {
         $prestadoresPorCategoria = DB::table('prestador_especialidades')
             ->join('especialidades', 'especialidades.id', '=', 'prestador_especialidades.especialidade_id')
+            ->join('prestadores', 'prestadores.id', '=', 'prestador_especialidades.prestador_id')
+            ->join('usuarios', 'usuarios.id', '=', 'prestadores.usuario_id')
+            ->whereNull('usuarios.excluido_em')
             ->whereColumn('especialidades.categoria_id', 'categorias_servicos.id')
             ->selectRaw('COUNT(DISTINCT prestador_especialidades.prestador_id)');
 

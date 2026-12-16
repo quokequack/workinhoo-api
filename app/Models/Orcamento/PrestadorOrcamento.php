@@ -2,14 +2,14 @@
 
 namespace App\Models\Orcamento;
 
-use App\Models\Prestador\Prestador;
-use App\Models\Prestador\PrestadorEspecialidade;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Avaliacao\Avaliacao;
 use App\Models\Prestador\Especialidade;
+use App\Models\Prestador\Prestador;
 use App\Models\Usuario\Usuario;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
@@ -27,10 +27,11 @@ class PrestadorOrcamento extends Model
         'descricao',
         'valor',
         'observacao_prestador',
-        'aceito',
+        'aceito', 'servico', 'cidade', 'bairro', 'horarios', 'anexos', 'cancelado_em', 'respondido_em', 'decidido_em',
     ];
 
     protected $casts = [
+        'horarios' => 'array', 'anexos' => 'array', 'cancelado_em' => 'datetime', 'respondido_em' => 'datetime', 'decidido_em' => 'datetime',
         'aceito' => 'boolean',
         'valor' => 'decimal:2',
     ];
@@ -47,6 +48,13 @@ class PrestadorOrcamento extends Model
         return $this->hasOne(Acordo::class, 'orcamento_id')->orderByDesc('finalizado')->orderByDesc('id');
     }
 
+    /** @return HasMany<Avaliacao, $this> */
+    public function avaliacoes(): HasMany
+    {
+        return $this->hasMany(Avaliacao::class, 'solicitacao_id');
+    }
+
+    /** @return HasOne<Usuario, $this> */
     public function solicitante(): HasOne
     {
         return $this->hasOne(Usuario::class, 'id', 'solicitante_id');

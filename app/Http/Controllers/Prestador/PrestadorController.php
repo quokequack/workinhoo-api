@@ -30,8 +30,9 @@ class PrestadorController
 
     public function show(Prestador $prestador): PerfilPrestadorResource
     {
+        abort_if($prestador->usuario->excluido_em !== null, 404);
         $prestador->load(['usuario', 'cidade.estado', 'bairros', 'especialidades', 'portfolios', 'avaliacoes' => fn ($query) => $query->latest('id'), 'avaliacoes.usuario'])
-            ->loadAvg('avaliacoes', 'nota')->loadCount('avaliacoes');
+            ->loadAvg('avaliacoes', 'nota')->loadCount('avaliacoes')->loadCount(['solicitacoesOrcamento as qtd_servicos_concluidos' => fn ($query) => $query->whereHas('acordo', fn ($acordo) => $acordo->where('finalizado', true))]);
 
         return PerfilPrestadorResource::make($prestador);
     }

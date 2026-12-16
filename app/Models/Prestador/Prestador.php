@@ -33,12 +33,14 @@ class Prestador extends Model
         'atende_cidade_toda',
         'latitude',
         'longitude',
+        'precos_referencia', 'formas_pagamento', 'extras',
     ];
 
     protected $casts = [
         'atende_cidade_toda' => 'boolean',
         'latitude' => 'float',
         'longitude' => 'float',
+        'precos_referencia' => 'array', 'formas_pagamento' => 'array', 'extras' => 'array',
     ];
 
     protected static function boot(): void
@@ -65,7 +67,7 @@ class Prestador extends Model
     public function especialidades(): BelongsToMany
     {
         return $this->belongsToMany(Especialidade::class, 'prestador_especialidades')
-            ->withPivot('subcategorias');
+            ->withPivot('subcategorias', 'preco_base', 'servicos');
     }
 
     /** @return BelongsToMany<Bairro, $this> */
@@ -82,7 +84,7 @@ class Prestador extends Model
     /** @return HasMany<Avaliacao, $this> */
     public function avaliacoes(): HasMany
     {
-        return $this->hasMany(Avaliacao::class);
+        return $this->hasMany(Avaliacao::class)->where('papel_avaliado', 'prestador');
     }
 
     /** @return HasMany<Portfolio, $this> */

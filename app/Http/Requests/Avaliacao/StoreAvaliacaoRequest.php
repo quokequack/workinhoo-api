@@ -14,6 +14,7 @@ class StoreAvaliacaoRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'solicitacao_id' => 'nullable|integer|exists:prestadores_orcamentos,id',
             'nota' => 'required|integer|between:1,5',
             'comentario' => 'nullable|string|max:255',
             'descricao' => 'nullable|string|max:255',
