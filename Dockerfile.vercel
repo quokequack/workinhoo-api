@@ -19,6 +19,7 @@ FROM php:8.4-cli-alpine
 RUN apk add --no-cache \
         icu-dev \
         icu-libs \
+        libxml2-dev \
         libpq-dev \
     && docker-php-ext-install \
         bcmath \
@@ -27,6 +28,7 @@ RUN apk add --no-cache \
         pcntl \
         pdo_pgsql \
         pgsql \
+        xml \
     && rm -rf /tmp/*
 
 WORKDIR /var/www
@@ -40,7 +42,12 @@ RUN addgroup -g 1000 www \
     && chown -R www:www storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-ENV PORT=8080
+# Configure PORT=8080 in the Vercel project settings. Vercel routes container
+# traffic to the port configured for the project; 8080 keeps the process non-root.
+ENV PORT=8080 \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr
 
 USER www
 

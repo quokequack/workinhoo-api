@@ -1,5 +1,7 @@
 <?php
 
+$databaseConnection = strtolower((string) env('DB_CONNECTION', 'sqlite'));
+
 return [
 
     /*
@@ -103,7 +105,7 @@ return [
     */
 
     'batching' => [
-        'database' => env('DB_CONNECTION', 'sqlite'),
+        'database' => $databaseConnection,
         'table' => 'job_batches',
     ],
 
@@ -122,7 +124,7 @@ return [
 
     'failed' => [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
-        'database' => env('DB_CONNECTION', 'sqlite'),
+        'database' => $databaseConnection,
         'table' => 'failed_jobs',
     ],
 
