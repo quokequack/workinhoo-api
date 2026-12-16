@@ -1,0 +1,53 @@
+# Imagem HTTP single-process para o Container Runtime da Vercel.
+# O Dockerfile original continua sendo usado pelo Docker Compose local.
+
+FROM composer:2 AS vendor
+
+WORKDIR /app
+
+COPY composer.json composer.lock ./
+
+RUN composer install \
+    --no-dev \
+    --no-scripts \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
+
+FROM php:8.4-cli-alpine
+
+RUN apk add --no-cache \
+        icu-dev \
+        icu-libs \
+        libpq-dev \
+    && docker-php-ext-install \
+        bcmath \
+        intl \
+        opcache \
+        pcntl \
+        pdo_pgsql \
+        pgsql \
+    && rm -rf /tmp/*
+
+WORKDIR /var/www
+
+COPY --from=vendor /app/vendor ./vendor
+COPY . .
+
+RUN addgroup -g 1000 www \
+    && adduser -u 1000 -G www -s /bin/sh -D www \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www:www storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+COPY docker/vercel-entrypoint.sh /usr/local/bin/vercel-entrypoint
+RUN chmod +x /usr/local/bin/vercel-entrypoint
+
+ENV PORT=8080
+
+USER www
+
+EXPOSE 8080
+
+ENTRYPOINT ["vercel-entrypoint"]
+CMD ["sh", "-c", "exec php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"]
