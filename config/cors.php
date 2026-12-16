@@ -19,7 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['https://www.workinhoo.com.br', 'http://localhost:5173', env('FRONTEND_URL', 'http://localhost:5173')],
+    'allowed_origins' => ['https://workinhoo.com.br', 'https://www.workinhoo.com.br', env('FRONTEND_URL', 'http://localhost:5173')],
 
     'allowed_origins_patterns' => [],
 
