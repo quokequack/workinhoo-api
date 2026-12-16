@@ -56,6 +56,7 @@ Isso irá:
 - Construir a imagem da aplicação (PHP 8.4-FPM)
 - Subir o Nginx na porta **8000**
 - Subir o PostgreSQL 16
+- Gerar automaticamente a `APP_KEY` quando ela estiver vazia
 - Executar automaticamente as migrations na inicialização
 
 A API estará disponível em: `http://localhost:8000`
@@ -180,6 +181,12 @@ Se o ambiente usa cache de rotas ou configuração, limpe os caches ao atualizar
 
 ```bash
 docker compose exec app php artisan <comando>
+```
+
+Para gerar a chave antes de subir a aplicação, execute:
+
+```bash
+docker compose run --rm --no-deps app php artisan key:generate
 ```
 
 ### Executar testes
