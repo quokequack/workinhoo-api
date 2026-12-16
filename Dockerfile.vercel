@@ -40,14 +40,10 @@ RUN addgroup -g 1000 www \
     && chown -R www:www storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-COPY docker/vercel-entrypoint.sh /usr/local/bin/vercel-entrypoint
-RUN chmod +x /usr/local/bin/vercel-entrypoint
-
 ENV PORT=8080
 
 USER www
 
 EXPOSE 8080
 
-ENTRYPOINT ["vercel-entrypoint"]
 CMD ["sh", "-c", "exec php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"]
