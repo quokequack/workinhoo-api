@@ -175,6 +175,22 @@ A migration de categorias cria os dez grupos e classifica as especialidades conh
 
 Se o ambiente usa cache de rotas ou configuração, limpe os caches ao atualizar (`php artisan route:clear` e `php artisan config:clear`) antes de recriá-los com os comandos normais de implantação.
 
+### Storage S3/Supabase
+
+O armazenamento local é mantido para desenvolvimento e testes. Para a Vercel, configure o adaptador S3 e use um bucket privado do Supabase Storage:
+
+```dotenv
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=chave-s3-do-supabase
+AWS_SECRET_ACCESS_KEY=segredo-s3-do-supabase
+AWS_DEFAULT_REGION=regiao-informada-pelo-supabase
+AWS_BUCKET=nome-do-bucket
+AWS_ENDPOINT=https://project-ref.storage.supabase.co/storage/v1/s3
+AWS_USE_PATH_STYLE_ENDPOINT=true
+```
+
+Os discos `avatars`, `portfolios`, `avaliacoes` e os anexos de orçamento usam o mesmo bucket. Os três primeiros recebem prefixos próprios; os anexos preservam o caminho `orcamentos/` já usado pela aplicação. Em produção, mantenha o bucket privado: a API continua controlando a autorização e transmitindo os arquivos pelas rotas autenticadas.
+
 ## Comandos úteis
 
 ### Executar comandos Artisan

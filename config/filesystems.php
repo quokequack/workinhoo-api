@@ -1,5 +1,39 @@
 <?php
 
+$localDisk = [
+    'driver' => 'local',
+    'root' => storage_path('app/private'),
+    'serve' => true,
+    'throw' => false,
+    'report' => false,
+];
+
+$s3Disk = [
+    'driver' => 's3',
+    'key' => env('AWS_ACCESS_KEY_ID'),
+    'secret' => env('AWS_SECRET_ACCESS_KEY'),
+    'region' => env('AWS_DEFAULT_REGION'),
+    'bucket' => env('AWS_BUCKET'),
+    'url' => env('AWS_URL'),
+    'endpoint' => env('AWS_ENDPOINT'),
+    'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+    'visibility' => 'private',
+    'throw' => false,
+    'report' => false,
+];
+
+$useS3 = env('FILESYSTEM_DISK', 'local') === 's3';
+
+$privateDisk = static function (string $prefix) use ($localDisk, $s3Disk, $useS3): array {
+    if ($useS3) {
+        return [...$s3Disk, 'root' => $prefix];
+    }
+
+    return [...$localDisk, 'root' => storage_path("app/private/{$prefix}"), 'serve' => false];
+};
+
+$attachmentsDisk = $useS3 ? $s3Disk : $localDisk;
+
 return [
 
     /*
@@ -30,37 +64,15 @@ return [
 
     'disks' => [
 
-        'local' => [
-            'driver' => 'local',
-            'root' => storage_path('app/private'),
-            'serve' => true,
-            'throw' => false,
-            'report' => false,
-        ],
+        // In production, FILESYSTEM_DISK=s3 makes the application-specific
+        // disks durable while preserving the local setup for development/tests.
+        'local' => $attachmentsDisk,
 
-        'avatars' => [
-            'driver' => 'local',
-            'root' => storage_path('app/private/avatars'),
-            'serve' => false,
-            'throw' => false,
-            'report' => false,
-        ],
+        'avatars' => $privateDisk(env('FILESYSTEM_AVATARS_PREFIX', 'avatars')),
 
-        'portfolios' => [
-            'driver' => 'local',
-            'root' => storage_path('app/private/portfolios'),
-            'serve' => false,
-            'throw' => false,
-            'report' => false,
-        ],
+        'portfolios' => $privateDisk(env('FILESYSTEM_PORTFOLIOS_PREFIX', 'portfolios')),
 
-        'avaliacoes' => [
-            'driver' => 'local',
-            'root' => storage_path('app/private/avaliacoes'),
-            'serve' => false,
-            'throw' => false,
-            'report' => false,
-        ],
+        'avaliacoes' => $privateDisk(env('FILESYSTEM_AVALIACOES_PREFIX', 'avaliacoes')),
 
         'public' => [
             'driver' => 'local',
@@ -71,18 +83,7 @@ return [
             'report' => false,
         ],
 
-        's3' => [
-            'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET'),
-            'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
-            'report' => false,
-        ],
+        's3' => $s3Disk,
 
     ],
 
