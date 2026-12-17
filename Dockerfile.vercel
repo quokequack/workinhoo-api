@@ -1,4 +1,4 @@
-# Imagem HTTP single-process para o Container Runtime da Vercel.
+# Imagem HTTP com worker de fila para o Container Runtime da Vercel.
 # O Dockerfile original continua sendo usado pelo Docker Compose local.
 
 FROM composer:2 AS vendor
@@ -21,6 +21,7 @@ RUN apk add --no-cache \
         icu-libs \
         libxml2-dev \
         libpq-dev \
+        supervisor \
     && docker-php-ext-install \
         bcmath \
         intl \
@@ -35,6 +36,7 @@ WORKDIR /var/www
 
 COPY --from=vendor /app/vendor ./vendor
 COPY . .
+COPY docker/vercel/supervisord.conf /etc/supervisord.conf
 
 RUN addgroup -g 1000 www \
     && adduser -u 1000 -G www -s /bin/sh -D www \
@@ -47,10 +49,11 @@ RUN addgroup -g 1000 www \
 ENV PORT=8080 \
     APP_ENV=production \
     APP_DEBUG=false \
+    QUEUE_CONNECTION=database \
     LOG_CHANNEL=stderr
 
 USER www
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "exec php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"]
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]
