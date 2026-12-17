@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Storage\RegistraFalhaDeEscrita;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,6 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (UnableToWriteFile $exception) {
+            app(RegistraFalhaDeEscrita::class)->executa($exception, request());
+        })->stop();
+
         $exceptions->render(function (UnableToWriteFile $exception, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json(['message' => 'Não foi possível salvar o arquivo. Tente novamente mais tarde.'], 503);

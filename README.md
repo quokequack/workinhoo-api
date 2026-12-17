@@ -80,7 +80,7 @@ Com Docker, use `docker compose exec app php artisan app:carga-cidades --uf=AL`.
 - `GET /api/prestadores/{id}/foto`: foto do perfil.
 - `GET /api/prestadores/{id}/portfolio/{uuid}/midia`: mídia de um trabalho pertencente ao prestador.
 
-As consultas são públicas. E-mail, telefone, senha e caminhos internos de arquivos não fazem parte das respostas. O filtro de bairro inclui os prestadores que atendem o bairro escolhido e os que atendem toda a mesma cidade.
+As consultas são públicas. Quando há uma sessão autenticada, a busca comum, o top 10 e os destaques excluem o perfil profissional da própria conta antes da paginação e dos limites de resultados. O perfil individual continua acessível. E-mail, telefone, senha e caminhos internos de arquivos não fazem parte das respostas. O filtro de bairro inclui os prestadores que atendem o bairro escolhido e os que atendem toda a mesma cidade.
 
 ### Filtros de localização
 
@@ -190,6 +190,8 @@ AWS_USE_PATH_STYLE_ENDPOINT=true
 ```
 
 Os discos `avatars`, `portfolios`, `avaliacoes` e os anexos de orçamento usam o mesmo bucket. Os três primeiros recebem prefixos próprios; os anexos preservam o caminho `orcamentos/` já usado pela aplicação. Em produção, mantenha o bucket privado: a API continua controlando a autorização e transmitindo os arquivos pelas rotas autenticadas.
+
+Falhas de gravação retornam `503`. Nos logs da Vercel, procure `storage_falha_escrita`: esse registro vai diretamente para `stderr`, mesmo quando `LOG_CHANNEL` aponta para arquivo ou desativa os logs padrão. Ele informa os códigos de erro do S3/HTTP/cURL, endpoint, região, bucket e presença das credenciais, sem registrar suas chaves, assinaturas ou mensagens brutas do SDK.
 
 ## Comandos úteis
 

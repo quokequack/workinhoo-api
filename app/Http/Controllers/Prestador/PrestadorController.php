@@ -15,17 +15,17 @@ class PrestadorController
 {
     public function index(BuscaPrestadorRequest $request, BuscaPrestadores $busca): AnonymousResourceCollection
     {
-        return ResumoPrestadorResource::collection($busca->executa($request->validated()));
+        return ResumoPrestadorResource::collection($busca->executa($request->validated(), $request->user('sanctum')?->id));
     }
 
     public function top10(TopPrestadoresRequest $request, BuscaPrestadores $busca): AnonymousResourceCollection
     {
-        return ResumoPrestadorResource::collection($busca->top10($request->validated()));
+        return ResumoPrestadorResource::collection($busca->top10($request->validated(), $request->user('sanctum')?->id));
     }
 
     public function destaques(DestaquesPrestadoresRequest $request, BuscaPrestadores $busca): AnonymousResourceCollection
     {
-        return ResumoPrestadorResource::collection($busca->buscaDestaques($request->validated()));
+        return ResumoPrestadorResource::collection($busca->buscaDestaques($request->validated(), $request->user('sanctum')?->id));
     }
 
     public function show(Prestador $prestador): PerfilPrestadorResource

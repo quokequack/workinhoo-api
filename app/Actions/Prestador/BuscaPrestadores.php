@@ -15,9 +15,9 @@ class BuscaPrestadores
 {
     public function __construct(private ResolveLocalizacaoBusca $resolveLocalizacao) {}
 
-    public function executa(array $filtros): LengthAwarePaginator
+    public function executa(array $filtros, ?int $usuarioId = null): LengthAwarePaginator
     {
-        $query = $this->consulta($filtros);
+        $query = $this->consulta($filtros, $usuarioId);
         $ordem = $filtros['ordem'] ?? 'relevancia';
         if ($ordem === 'nota') {
             $query->orderByRaw('avaliacoes_avg_nota DESC NULLS LAST');
@@ -38,15 +38,15 @@ class BuscaPrestadores
         return $query->orderBy('id')->paginate(12)->withQueryString();
     }
 
-    public function top10(array $filtros): Collection
+    public function top10(array $filtros, ?int $usuarioId = null): Collection
     {
-        return $this->consulta($filtros)->orderByRaw('avaliacoes_avg_nota DESC NULLS LAST')
+        return $this->consulta($filtros, $usuarioId)->orderByRaw('avaliacoes_avg_nota DESC NULLS LAST')
             ->orderByDesc('avaliacoes_count')->orderBy('id')->limit(10)->get();
     }
 
-    public function buscaDestaques(array $filtros): Collection
+    public function buscaDestaques(array $filtros, ?int $usuarioId = null): Collection
     {
-        return $this->consulta($filtros)
+        return $this->consulta($filtros, $usuarioId)
             ->where(function (Builder $query) {
                 $query->has('avaliacoes')
                     ->orWhereHas('acordos', fn (Builder $acordos) => $acordos->where('finalizado', true));
@@ -56,13 +56,17 @@ class BuscaPrestadores
             ->orderByDesc('avaliacoes_count')->orderBy('id')->limit(10)->get();
     }
 
-    private function consulta(array $filtros): Builder
+    private function consulta(array $filtros, ?int $usuarioId): Builder
     {
         $filtros = $this->resolveLocalizacao->executa($filtros);
         $query = Prestador::query()->whereHas('usuario', fn (Builder $usuario) => $usuario->whereNull('excluido_em'))->with(['usuario', 'cidade.estado', 'bairros', 'especialidades'])
             ->withAvg('avaliacoes', 'nota')->withCount('avaliacoes')
             ->withCount(['solicitacoesOrcamento as qtd_servicos_concluidos' => fn (Builder $solicitacoes) => $solicitacoes
                 ->whereHas('acordo', fn (Builder $acordos) => $acordos->where('finalizado', true))]);
+        if ($usuarioId !== null) {
+            $query->where('usuario_id', '!=', $usuarioId);
+        }
+
         if (! empty($filtros['q'])) {
             $termo = '%'.mb_strtolower(trim($filtros['q'])).'%';
             $query->where(function (Builder $query) use ($termo) {
