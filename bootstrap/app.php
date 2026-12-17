@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use League\Flysystem\UnableToWriteFile;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,6 +26,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (UnableToWriteFile $exception, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Não foi possível salvar o arquivo. Tente novamente mais tarde.'], 503);
+            }
+        });
+
         $exceptions->render(function (AuthenticationException $exception, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json(['message' => 'Não autenticado.'], 401);
