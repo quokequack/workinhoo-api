@@ -105,6 +105,7 @@ test('falha de upload registra causa do s3 mesmo com logging padrao desativado',
 
     expect($logs->getRecords())->toHaveCount(1);
     $registro = $logs->getRecords()[0];
+    fwrite(STDERR, json_encode($registro->context['causas'])."\n");
     expect($registro->message)->toBe('storage_falha_escrita')
         ->and($registro->context['request_id'])->toBe('upload-request-test')
         ->and($registro->context['rota'])->toBe('api/perfil/foto')
